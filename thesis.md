@@ -3,34 +3,33 @@
 > [!NOTE]
 > This doc is entirely human written. Agents are forbidden from writing in it.
 
-I am building mer. Mer is a personal scale, self hosted, seamless, agent native
-compute fabric. This document aims to lay down the thesis I have in mind as I'm
-building it.
+I am building mer. Mer is a
 
-Mer aims to bring together all of the compute and storage you have - from your
-laptop and locally hosted devices to cloud VMs - into one seamless fabric that
-you can run anything - services, agents, experiments, scratch - and do so in
-controlled and isolated ways.
+Personal scale: for you, your friends and family, with a low-digit, worst case
+few dozen devices on it, making the most use of a few pet-class devices;
 
-## The Story
+self hosted: on _your_ devices;
 
-Mer aims to solve a gap that I reached after going down what I feel is a pretty
-natural path. I started out self-hosting services on a mini PC in my closet, but
-for a variety of reasons couldn't make the most of it. With the rise of agents,
-that changed, and I pretty soon added another device - a devbox - to my home
-network so I could run remote development environments. The friction and issues
-I faced with the basic "boxes on the network" setup drove me to research
-solutions for my individual problems, and I also developed some solutions of my
-own. However, I was constantly frustrated by the split that seems to exist
-between running services and development environments, and in bridging between
-local and remote. Eventually, I realized that all of my issues were converging
-to a unified set of ideas, and that set of ideas is mer.
+agent native: defines and gives identities to agents, and also lets you control
+agents as workloads and gives them the capabilities to control the system and
+other agents just like you can (if you'll let 'em!);
+
+seamless: bridges your interactive, client devices (like a laptop) and always-on
+"boxes" such that the experience feels local to your client device;
+
+compute fabric: makes a controlled "computer" out of all your compute, storage
+and networking so you can give access to any and all of those to many
+semi-cattle workloads and agents in the _shape_ they need
+
+with a _delightful_, native user experience.
+
+This document aims to lay down the thesis I have in mind as I'm building it.
 
 ## Personal Scale
 
 Mer is driven by my needs running personal scale workloads on personal scale
-hardware. Since "personal scale" is so important to mer, I will start by
-characterizing it.
+hardware. Since "personal scale" is the core idea I'm building on, I will start
+by characterizing it.
 
 I define personal-scale as belonging to one person or a small group of people
 who are operating it at a small scale, often for non-commercial reasons. This
@@ -39,14 +38,14 @@ system in their basement, a group of friends sharing the cost and utility of a
 bigger box with a few GPUs, or a micro enterprise hosting or renting their own
 compute for internal usage.
 
-But why do you need compute anyway? Why not just personal devices? The reasons
-for self-hosting at the personal scale are many, such as privacy, control,
-reducing dependence on services, etc. You can use them for a mix of hosting
-services that you or your group needs, e.g. a forge, some personal tools, a note
-service; remote development, where you have "bursty" loads of writing and
-running code, builds or jobs; and storing and retrieving files off your personal
-devices (like a NAS). And if you share the compute, you can split the costs
-across a few people!
+But why do you need compute anyway? Why not just personal devices? I won't bore
+you with the reasons for self-hosting at the personal scale, such as privacy,
+control, reducing your dependence on services and lowering your long-term cost.
+You can use them for a mix of hosting services that you or your group needs,
+e.g. a forge, some personal tools, a note service; remote development, where you
+have "bursty" loads of writing and running code, builds or jobs; and storing and
+retrieving files off your personal devices (like a NAS). And if you share the
+compute, you can split the costs across a few people!
 
 A key constraint of personal scale is that you are limited in resources. This is
 both money, which constrains what hardware you can get; and personnel,
@@ -56,27 +55,27 @@ a few dozen CPU cores, a few hundred GB of memory, a few TB of storage, maybe a
 few GPUs. You don't have many obligations, such as SLAs, and your threat models
 can be much simpler.
 
-At that scale and for those purposes[^1], a giant cloud provider like AWS is
+At that scale and for those purposes[^1], a giant cloud provider like AWS[^2] is
 likely not cost-efficient. They're more meant for easy scale-up and scale-down
 style workflows. If you use them, you're likely overpaying for compute vs buying
-and operating your own, or even renting a VPS or dedicated server.[^2] I did the
+and operating your own, or even renting a VPS or dedicated server. I did the
 math on this for my own needs and the payback time on owning and operating the
 hardware was in \<5 years, a very reasonable timeframe for most people.
 Therefore, I think personal scale ought to be self hosted, ideally on-prem or
 colocated, but maybe as VPSes or on dedicated servers like Kimsufi.
 
-\[^1\]: I strongly believe that this will apply even for mid-scale companies
+[^1]: I strongly believe that this will apply even for mid-scale companies
 running services, but that isn't the concern here for other reasons.
 
-\[^2\]: You _might_ be able to get away with using Cloudflare Workers or AWS
+[^2]: You _might_ be able to get away with using Cloudflare Workers or AWS
 Lambdas, but only if they can fit your workflows fully, and I don't think of
 them as general solutions to all workload needs you will have.
 
 Because you're buying these things with limited budget, you don't get to be
 picky or buy at scale. You get a mini PC or NAS here, a used tower there, a mac
-mini for macOS specific workloads, etc. And you need to utilize the compute on
-your laptops or gaming PC or other such things, and those devices are not always
-online; they "come and go".
+mini for macOS specific workloads and so on. And you need to utilize the compute
+on your laptops or gaming PC or other such things, and those devices are not
+always online; they "come and go".
 
 And since you have limited compute that you're operating, you need to use it for
 _all_ of your needs, instead of having separate boxes for separate needs. You
@@ -117,7 +116,7 @@ that use them:
 
 In short, my workloads range from cattle (the hosted services) to semi-cattle:
 scratch spaces, agents writing code with state, a short-term hosted service that
-an agent threw up etc.
+an agent threw up.
 
 ## What is the gap?
 
@@ -148,15 +147,15 @@ built small tools and jigs to do their work better and they never have to think
 about the infrastructure.
 
 So what options do you have for agent workloads on your boxes? At least for
-coding, you have tools like Herdr, Rex, T3 Code, Coder etc. that work on your
-boxes, but only solve this problem for coding-shaped tasks. You work in
-terminals, or on projects with worktrees. If your workloads fit that shape -
-i.e. you only ever create ephemeral worktrees on projects and work on them until
-they're shipped - they're pretty good. They won't (always) help you host
-services or control access for multi-user, and if you want to just hop on and
-ask a question they will actively make things worse at times, but they've
-decided not to solve that niche so I can't blame them. They're just incomplete
-for my needs.
+coding, you have tools like Herdr, Rex, T3 Code, Coder - this space has been
+really popular and hotly contested. that work on your boxes, but only solve this
+problem for coding-shaped tasks. You work in terminals, or on projects with
+worktrees. If your workloads fit that shape - i.e. you only ever create
+ephemeral worktrees on projects and work on them until they're shipped - they're
+pretty good. They won't (always) help you host services or control access for
+multi-user, and if you want to just hop on and ask a question they will actively
+make things worse at times, but they've decided not to solve that niche so I
+can't blame them. They're just incomplete for my needs.
 
 But the biggest issue with these solutions is that as soon as you step into
 running agents and sharing your devices you really need a threat model. You
@@ -164,8 +163,8 @@ don't want agents going rogue and exfiltrating your keys, and you don't want
 your private data being leaked to your friends as they're using it, and you want
 to have reasonable backups and things like that. You want to be able to control
 what your services and agents have access to, and just SSH or UNIX users aren't
-enough to do that. I believe the only true solution to this trust problem is
-isolation. More on that later.
+enough to do that. I believe the only true solutions to this trust problem are
+isolation and access control. More on that later.
 
 ### For hosting services
 
@@ -194,21 +193,26 @@ ought to get paid to use.
 
 ### The shared gap
 
-I believe that having cattle-class loads is a subset of being able to anage
-semi-cattle workloads well, so a good system would unify these two loads and
-make them both trivial. But beyond unifying these two classes of workloads, I'm
-also left dreaming about some of the cool features and that large enterprise
-solutions have, and which I think are useful at personal scale too:
+I believe that you can do cattle-class loads well if you can manage semi-cattle
+workloads well, as cattle loads can be treated as semi-cattle loads that are
+declared and must conform to that declaration. So, a good system can unify these
+two loads and make them both trivial. But beyond unifying these two classes of
+workloads, I'm also left dreaming about some of the cool features and that large
+enterprise solutions have, and which I think are useful at personal scale too:
 
 - Access control is awesome, especially when applied to agent work too. I want
   my documents agent to have access to my documents, but not all the others.
-  It'd also be nice if I could give selective access to some documents etc. This
-  ties into isolation too.
+  It'd also be nice if I could give selective access to some documents or to
+  other services. This ties into isolation too. I think of access control more
+  broadly - for example, agents shouldn't be given access to keys and secrets
+  and access to those should ideally be through proxies.
 
 - Isolation protects against my threat model a lot better. If an agent goes
   rogue, it shouldn't be able to access everything (see above), or affect other
   agents and users. If there is a vulnerability in one of the services I host,
-  isolation reduces the risk of that turning into a full-scale breach.
+  isolation reduces the risk of that turning into a full-scale breach. In my
+  mind, isolation and access control are intrinsically tied - isolation means
+  access control starts with least privilege.
 
 - Seamless control over your compute, storage and networking means you can have
   a variety of boxes and agents or services running on one can reach into the
@@ -220,7 +224,7 @@ solutions have, and which I think are useful at personal scale too:
   can't manually run routines or check the outputs every week, you need a system
   that can do all of those and only escalate to you when it is critical.
   Declarative management also helps recover from disasters and handle more boxes
-  coming on etc.
+  coming on.
 
 - Multi-user/tenancy with an IdP makes this so much easier to share without
   having to do tons of manual effort and teaching less technical/infra savvy
@@ -238,6 +242,10 @@ isolate workloads. These are all just analogies - the actual technical solutions
 are a little more complex as we're bridging computers - but I think they make
 the point that a common solution isn't really out of the ordinary or a pipe
 dream.
+
+That's also why I have intentionally skipped over solutions like Fly Sprites or
+exe.dev. Sure, you can get burstable microVMs for agents - but they don't solve
+_any_ other problems, and you basically end up back at "boxes over SSH" anyway.
 
 A really cool point of comparison here is Google's ax - they've built an agent
 native system on top of kubernetes that does a lot of these things already. My
@@ -273,8 +281,8 @@ off. Here's what I think an ideal would look like:
   other controlled access to an artifact or preview of the results so we can
   collaborate;
 - I can manage my services declaratively but make it easy to see what the status
-  of each service and update them etc., but more importantly, I can share the
-  storage between these things, my other workspaces and agents;
+  of each service and perfor routine maintenance. but more importantly, I can
+  share the storage between these things, my other workspaces and agents;
 - I can spin up agents or workspaces and they access only what I grant them;
 - My partner and I can have dozens of workspaces open and scale them up and down
   as we like so we can use our capacity as much as possible, using isolation
@@ -294,59 +302,30 @@ development environment, but bridges the gaps so you can start and stay
 remote-first or use your laptop as you would any other part of the network, is
 what I'm looking for.
 
-## The Thesis
+## Why Now?
 
-In summary, I think there's a great opportunity to build a product that stitches
-together all the hardware a small group of people use. It should be able to
-orchestrate compute, storage, networking, identity and agents to give you total
-control over your hardware with a delightful user experience.
+Of course, to anyone reading this who has some background in systems it's
+obvious that I'm not nearly the first person to hit upon this need. Plan 9 was
+famously built to blend local and remote, and Sandstorm had many of the access
+control systems I talk about. Why do I think this will succeed now?
 
-With agents, personal scale now has a pressing need for hardware scale. I've
-always _wanted_ to have remote boxes to develop on, but with agents, I _need_
-them. But because the only places where remote boxes have been a necessity have
-been large enterprises for development and hosting workflows, pre-agent
-solutions like kubernetes are mostly designed for that. This doesn't mean
-kubernetes isn't useful for this kind of workload, but that it isn't _enough_ to
-have a good experience using it.
+Part of it is chutzpah: I think I can just do it! But also part of it is that I
+think the moment has changed, and with it, some of the issues and critique of
+those projects have too.
 
-And at the personal scale, you can't afford to have single-purpose boxes, so you
-should be able to self-host on them. While in the past self hosting was less fun
-and potentially not as useful, with agents that's become a lot more useful and
-easy. And instead of your agent compute fabric fighting for room with your
-self-hosting compute fabric, the same solution that distributes your agent
-workloads should also distribute your hosting workloads, and make it easier for
-your agents to do that management reliably.
+- Agents can tolerate higher latencies, and in fact given the latency of LLM
+  calls it's fine if file access is slower.
+- We've built tons of fundamental infrastructural primitives along the way that
+  have explored the space of the sub-problems and has made these tasks easier.
+- I think a reasonable solution that is tailored to these needs - and not
+  general - can be succesful.
 
-I think there's a brutal gap in this space right now. Your only choice, if you
-also have my needs, is to cross the chasm of setting up K8S and configuring it
-and using its frankly opaque interface and then bolting on dozens of other
-solutions to handle things like preview environments and so on, and then you're
-maintaining a fragile patchwork solution with a terrible user experience that
-you basically have to use agents to drive at great friction.
+But - and this is an important but - this thesis has stayed awy from discussing
+techincal choices or implementation details for an important reason. This is
+more or less half a thesis: I'm not laying out an implementation plan, just what
+I believe it should look like. That in many ways is the biggest risk here.
 
-So that's what mer is:
-
-A
-
-Personal scale: for you, your friends and family, with a low-digit, worst case
-few dozen devices on it, making the most use of a few pet-class devices;
-
-self hosted: on _your_ devices;
-
-agent native: defines and gives identities to agents, and also lets you control
-agents as workloads and gives them the capabilities to control the system and
-other agents just like you can (if you'll let 'em!);
-
-seamless: bridges your interactive, client devices (like a laptop) and always-on
-"boxes" such that the experience feels local to your client device;
-
-compute fabric: makes a controlled "computer" out of all your compute, storage
-and networking so you can give access to any and all of those to many
-semi-cattle workloads and agents in the _shape_ they need
-
-with a _delightful_, native user experience.
-
-## Non-goals
+## What it shouldn't be
 
 Every vision is made clearer by explaining what it is not, so to be clear:
 
@@ -362,3 +341,34 @@ Every vision is made clearer by explaining what it is not, so to be clear:
    I anticipate other people will have these needs too, but I don't think there
    will be enough for this to be a widely-used commercial solution. That's fine!
    We're all having fun with agents :)
+
+## The Thesis
+
+In summary, I think there's a great opportunity to build a product that stitches
+together all the hardware a small group of people use. It should be able to
+orchestrate compute, storage, networking, identity and agents to give you total
+control over your hardware with a delightful user experience - like an operating
+system across all your computers.
+
+With agents, personal scale now has a pressing need for hardware scale. I've
+always _wanted_ to have remote boxes to develop on, but with agents, I _need_
+them. But because the only places where remote boxes have been a necessity have
+been large enterprises for development and hosting workflows, pre-agent
+solutions like kubernetes are mostly designed for that.
+
+At the personal scale, you can't afford to have single-purpose boxes, so you
+should be able to self-host on them. While in the past self hosting was less fun
+and potentially not as useful, with agents that's become a lot more useful and
+easy. Instead of your agent compute fabric fighting for room with your
+self-hosting compute fabric, the same solution that distributes your agent
+workloads should also distribute your hosting workloads, and make it easier for
+your agents to do that management reliably.
+
+I think there's a brutal gap in this space right now. Your only choice, if you
+also have my needs, is to cross the chasm of setting up K8S and configuring it
+and using its frankly opaque interface and then bolting on dozens of other
+solutions to handle things like preview environments and so on, and then you're
+maintaining a fragile patchwork solution with a terrible user experience that
+you basically have to use agents to drive at great friction.
+
+And that's the gap I'm aiming to fill with mer.
