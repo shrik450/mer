@@ -64,12 +64,14 @@ hardware was in \<5 years, a very reasonable timeframe for most people.
 Therefore, I think personal scale ought to be self hosted, ideally on-prem or
 colocated, but maybe as VPSes or on dedicated servers like Kimsufi.
 
-[^1]: I strongly believe that this will apply even for mid-scale companies
-running services, but that isn't the concern here for other reasons.
+[^1]:
+    I strongly believe that this will apply even for mid-scale companies running
+    services, but that isn't the concern here for other reasons.
 
-[^2]: You _might_ be able to get away with using Cloudflare Workers or AWS
-Lambdas, but only if they can fit your workflows fully, and I don't think of
-them as general solutions to all workload needs you will have.
+[^2]:
+    You _might_ be able to get away with using Cloudflare Workers or AWS
+    Lambdas, but only if they can fit your workflows fully, and I don't think of
+    them as general solutions to all workload needs you will have.
 
 Because you're buying these things with limited budget, you don't get to be
 picky or buy at scale. You get a mini PC or NAS here, a used tower there, a mac
@@ -204,15 +206,17 @@ enterprise solutions have, and which I think are useful at personal scale too:
   my documents agent to have access to my documents, but not all the others.
   It'd also be nice if I could give selective access to some documents or to
   other services. This ties into isolation too. I think of access control more
-  broadly - for example, agents shouldn't be given access to keys and secrets
-  and access to those should ideally be through proxies.
+  broadly than it is usually defined - for example, agents shouldn't be given
+  access to keys and secrets and access to those should ideally be through
+  proxies.
 
 - Isolation protects against my threat model a lot better. If an agent goes
   rogue, it shouldn't be able to access everything (see above), or affect other
   agents and users. If there is a vulnerability in one of the services I host,
-  isolation reduces the risk of that turning into a full-scale breach. In my
-  mind, isolation and access control are intrinsically tied - isolation means
-  access control starts with least privilege.
+  isolation reduces the risk of that turning into a full-scale breach. Once
+  again, I think a better view of isolation goes beyond the usual definition and
+  ties into access control. Access control shouldn't just be "check and allow";
+  you should isolate to the level of access granted as far as possible.
 
 - Seamless control over your compute, storage and networking means you can have
   a variety of boxes and agents or services running on one can reach into the
