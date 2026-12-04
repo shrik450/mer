@@ -25,6 +25,12 @@ with a _delightful_, native user experience.
 
 This document aims to lay down the thesis I have in mind as I'm building it.
 
+> [!NOTE]
+> Quick update as of 2026-12-04 08:31: Rex is now public and Mitchell Hashimoto
+> mentioned on HN that part of the business model for Rex is going to be access
+> control for businessess, which subsumes a huge part of my thesis too! I think
+> Rex is probably going to be the solution I'm reaching for here in ~some time.
+
 ## Personal Scale
 
 Mer is driven by my needs running personal scale workloads on personal scale
@@ -150,8 +156,8 @@ about the infrastructure.
 
 So what options do you have for agent workloads on your boxes? At least for
 coding, you have tools like Herdr, Rex, T3 Code, Coder - this space has been
-really popular and hotly contested. that work on your boxes, but only solve this
-problem for coding-shaped tasks. You work in terminals, or on projects with
+really popular and hotly contested. that work on your boxes, but mostly solve
+this problem for coding-shaped tasks. You work in terminals, or on projects with
 worktrees. If your workloads fit that shape - i.e. you only ever create
 ephemeral worktrees on projects and work on them until they're shipped - they're
 pretty good. They won't (always) help you host services or control access for
@@ -222,7 +228,8 @@ enterprise solutions have, and which I think are useful at personal scale too:
   a variety of boxes and agents or services running on one can reach into the
   other, so you can place your storage and your workloads where they make sense.
   Your mac-only software running on a mac mini can still use your NAS storage to
-  work, and kick off agents on your homeserver.
+  work, and kick off agents on your homeserver. Seamlessness is what makes
+  access control and isolation not be huge annoyances.
 
 - Automating management makes it so much easier for you to do all of this. You
   can't manually run routines or check the outputs every week, you need a system
